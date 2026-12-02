@@ -13,7 +13,7 @@ We use two datasets and join them into one table. Raw files are not committed; `
   - 70 rows are not earthquakes (for example nuclear explosions).
   - A few depths are negative, which means the event was above sea level.
   - When USGS cannot measure the depth, it often writes a default value: 1,212 earthquakes have exactly 10 km and 898 have exactly 33 km.
-  - The number of earthquakes per year jumps around 1983. At first we thought this was better detection, but when we looked at `magType` we saw that the magnitude scale changed: before 1985 most earthquakes were measured with the older mb or Ms scales, after 1985 almost all with Mw. So the years before and after are not fully comparable.
+  - The number of earthquakes per year jumps around 1983. At first we thought this was better detection, but when we looked at `magType` we saw that the magnitude scale changed: between 1973 and 1982 most earthquakes (about 94%) were measured with the older mb or Ms scales, while 1970-1972 and the years from 1983 on use Mw. So the 1973-1982 counts are not fully comparable with the other years.
 - **Cleaning decisions and why:**
   - We only downloaded magnitude 6+ since 1970, because older and smaller records are incomplete and the API gives at most 20,000 events per request.
   - We converted all dates to UTC so that USGS and NOAA dates can be compared.
