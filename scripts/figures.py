@@ -119,6 +119,7 @@ fig = px.scatter(plot_df, x="magnitude", y="deaths", color="depth_group", log_y=
                  title=f"{n_shallow} of the 20 deadliest earthquakes were shallow (hover over a point for details)")
 fig.update_traces(marker=dict(size=7, opacity=0.75))
 fig.update_layout(template="simple_white", legend_title_text="Depth", height=520)
+fig.update_yaxes(dtick=1, tickformat=",")
 fig.write_html(os.path.join("visuals", "fig5_interactive.html"), include_plotlyjs="cdn")
 
 # Figure 6 (advanced): world map of every magnitude 6+ earthquake, deadly ones highlighted
