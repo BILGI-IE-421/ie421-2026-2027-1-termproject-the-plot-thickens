@@ -23,7 +23,7 @@
   <p class="meta">IE 421 Term Project · Team the-plot-thickens · Esmanur Çimen, Yunus Emre Ayhan, Efe Anıl Serin</p>
   <p class="note">Full draft, 2 December 2026. The final version will be published by 8 December 2026.</p>
 
-  <p class="lead">On 6 February 2023, a magnitude 7.8 earthquake struck southern Türkiye and killed 56,697 people. Seven years earlier, an earthquake of the same magnitude and almost the same depth hit Kaikōura, New Zealand, and killed 2. If size alone decided the toll, these two numbers would be close. They are not.</p>
+  <p class="lead">On 6 February 2023, a magnitude 7.8 earthquake struck southern Türkiye and northern Syria and killed 56,697 people. Seven years earlier, another shallow earthquake of the same magnitude hit Kaikōura, New Zealand, and killed 2. If size alone decided the toll, these two numbers would be close. They are not.</p>
   <p>We combined two public datasets to understand why. The USGS Earthquake Catalog lists every earthquake of magnitude 6 or larger since 1970 (7,753 events). The NOAA Significant Earthquake Database records the deaths and damage of the ones that hurt people. Matching the two by time and place gave us 1,322 earthquakes with both measurements and impact data.</p>
 
   <h2>Our questions</h2>
@@ -35,13 +35,13 @@
 
   <h2>Earthquakes follow the plate edges, but deaths follow people</h2>
   <iframe src="visuals/fig6_map.html" height="520" title="World map of magnitude 6+ earthquakes, 1970-2025"></iframe>
-  <p class="takeaway">Indonesia had 150 damaging earthquakes and Japan 117, yet Japan's total death toll (26,466) is about a tenth of Indonesia's (254,632).</p>
-  <p>Grey dots are all 7,753 magnitude 6+ earthquakes; they trace the edges of the tectonic plates, above all the Pacific "Ring of Fire". Orange circles are the 638 earthquakes that killed at least one person; the bigger the circle, the more deaths. Click a circle to see the place, year, magnitude, depth and death toll. Five countries (China, Haiti, Indonesia, Iran and Türkiye) account for 76% of all recorded deaths. Haiti had only two damaging earthquakes, but one of them, in 2010, is among the deadliest in our data.</p>
+  <p class="takeaway">Indonesia (150) and Japan (117) had the most damaging earthquakes, but most of their deaths came from just two of them: the tsunamis of 2004 (227,899 deaths) and 2011 (18,423).</p>
+  <p>Grey dots are all 7,753 magnitude 6+ earthquakes; they trace the edges of the tectonic plates, above all the Pacific "Ring of Fire". Orange circles are the 638 earthquakes that killed at least one person; the bigger the circle, the more deaths (circle size follows a log scale, so a circle twice as wide means far more than twice the deaths). The two outlined circles are the Türkiye–Syria and New Zealand earthquakes from our introduction. Click a circle to see the place, year, magnitude, depth and death toll. Five countries (China, Haiti, Indonesia, Iran and Türkiye) account for 76% of all recorded deaths. Haiti had only two damaging earthquakes, but it recorded more deaths than Indonesia, almost all from the 2010 earthquake.</p>
 
   <h2>About 150 strong earthquakes strike every year</h2>
   <img src="visuals/fig4_earthquakes_per_year.png" alt="Line chart of the number of magnitude 6+ earthquakes per year, 1970-2025">
-  <p class="takeaway">Since 1985, the median year has had 147 earthquakes of magnitude 6 or more, with no clear upward or downward trend.</p>
-  <p>The lower counts before 1985 do not mean the Earth was calmer. Around that time seismologists switched from older magnitude scales (mb and Ms) to the moment magnitude (Mw), and the older scales tend to give lower values for large earthquakes. So we compare years only within the period after 1985.</p>
+  <p class="takeaway">Since 1983, the median year has had 147 earthquakes of magnitude 6 or more, with no clear upward or downward trend.</p>
+  <p>The lower counts between 1973 and 1982 do not mean the Earth was calmer. In those years most magnitudes in the catalog were measured on older scales (mb and Ms), which tend to give lower values for large earthquakes, so fewer events pass the magnitude 6 line. Before 1973 and from 1983 on, almost all magnitudes are moment magnitudes (Mw). So we compare years only within the period from 1983.</p>
 
   <h2>Big earthquakes are rare</h2>
   <img src="visuals/fig3_magnitude_distribution.png" alt="Histogram of earthquake magnitudes from 6.0 to 9.1">
@@ -64,14 +64,14 @@
   <p>Hover over any point to see where and when the earthquake struck, its magnitude, depth and death toll. Click a depth group in the legend to hide or show it.</p>
 
   <h2>Conclusion</h2>
-  <p>Our analysis shows that earthquake magnitude alone is not enough to predict how deadly an earthquake will be. Looking at 638 deadly earthquakes since 1970, there is only a weak correlation between magnitude and death toll (Spearman's ρ = 0.20). A clear example of this is comparing the 2023 Türkiye and 2016 New Zealand earthquakes: even though they had the same magnitude, they resulted in 56,697 and 2 deaths, respectively.</p>
+  <p>Our analysis shows that earthquake magnitude alone is not enough to predict how deadly an earthquake will be. Looking at 638 deadly earthquakes since 1970, there is only a weak correlation between magnitude and death toll (Spearman's ρ = 0.20). A clear example of this is comparing the 2023 Türkiye–Syria and 2016 New Zealand earthquakes: even though they had the same magnitude, they resulted in 56,697 and 2 deaths, respectively.</p>
   <p>When we compare earthquakes of similar size, depth stands out as a major factor. Shallow earthquakes caused a median of 22 deaths, which is about six times higher than deep earthquakes. Location plays a huge role too, as seen in the big difference between Türkiye and Japan. Overall, where an earthquake hits and how deep it is matter just as much as its magnitude. For countries like Türkiye, this shows that reducing casualties depends much more on being prepared than just trying to predict earthquakes.</p>
 
   <h2>Limitations</h2>
   <ul>
     <li><b>Missing zeros:</b> The NOAA dataset does not record "0" deaths, so a blank cell could mean either zero casualties or missing data. Because of this, our fatality analysis only includes earthquakes with at least one recorded death.</li>
     <li><b>Default depth values:</b> When the USGS cannot measure the exact depth of an earthquake, it often assigns a default value of 10 km or 33 km. Even though our main finding about depth still holds when we remove these entries, some depth values in the dataset remain uncertain.</li>
-    <li><b>Changing magnitude scales:</b> Most earthquakes before 1985 were measured using older magnitude scales. As a result, yearly earthquake counts before and after 1985 cannot be directly compared.</li>
+    <li><b>Changing magnitude scales:</b> Most earthquakes between 1973 and 1982 were measured using older magnitude scales. As a result, yearly earthquake counts from those years cannot be directly compared with the others.</li>
     <li><b>Uncertain death tolls:</b> NOAA's death counts also include casualties from secondary events like tsunamis (for example, most of the deaths in the 2004 Indian Ocean earthquake). In addition, some recorded numbers are disputed, such as the 316,000 estimate for the 2010 Haiti earthquake.</li>
     <li><b>Missing factors and causality:</b> Key factors like population density, building quality, time of day, and how close fault lines are to cities strongly affect death tolls, but these variables are not in our dataset. Therefore, our results only show correlations rather than direct cause-and-effect, and our country comparisons are based on a relatively small number of earthquakes per country.</li>
   </ul>
