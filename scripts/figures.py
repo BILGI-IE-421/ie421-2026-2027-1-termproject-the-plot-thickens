@@ -53,7 +53,7 @@ similar = known[(known["magnitude"] >= 6.5) & (known["magnitude"] < 7.0)]
 tab = similar.groupby("depth_group", observed=False)["deaths"].agg(["median", "count"])
 labels = [s.replace(" (", "\n(") for s in tab.index.astype(str)]
 colors = [ACCENT if i == 0 else GREY for i in range(len(tab))]
-fig, ax = plt.subplots(figsize=(8, 5))
+fig, ax = plt.subplots(figsize=(6, 4))
 bars = ax.bar(labels, tab["median"], color=colors, width=0.68)
 ax.bar_label(bars, labels=[f"{m:g}  (n = {n})" for m, n in zip(tab["median"], tab["count"])],
              padding=3, color=INK)
