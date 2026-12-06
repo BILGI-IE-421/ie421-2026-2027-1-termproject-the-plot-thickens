@@ -149,7 +149,7 @@ intro = [("Türkiye and Syria 2023: 56,697 deaths", known[(known["year"] == 2023
          ("New Zealand 2016: 2 deaths", known[(known["year"] == 2016) & (known["country"] == "NEW ZEALAND")])]
 for label, row in intro:
     folium.CircleMarker([row["latitude"].iloc[0], row["longitude"].iloc[0]], radius=9, color=INK, weight=2,
-                        fill=False, tooltip=folium.Tooltip(label, permanent=True)).add_to(m)
+                        fill=False, tooltip=folium.Tooltip(label, permanent=False)).add_to(m)
 m.save(os.path.join("visuals", "fig6_map.html"))
 
 print("Saved 4 PNG figures, 1 interactive chart and 1 map in visuals/")
