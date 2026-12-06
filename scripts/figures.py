@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import plotly.express as px
 import folium
 
-GREY, INK, ACCENT = "#c4c4c4", "#333333", "#eb6834"
+GREY, INK, ACCENT = "#c4c4c4", "#333333", "#c0392b"
 SOURCE = "Source: USGS Earthquake Catalog and NOAA NCEI Significant Earthquake Database, 1970-2025"
 plt.rcParams.update({"font.size": 11, "axes.grid": False})
 os.makedirs("visuals", exist_ok=True)
