@@ -1,82 +1,246 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>When the Earth Shakes</title>
-  <style>
-    body { font-family: Georgia, serif; max-width: 860px; margin: 40px auto; padding: 0 16px; color: #333; line-height: 1.65; }
-    h1 { font-size: 2.1em; margin-bottom: 0.2em; }
-    h2 { margin-top: 2.2em; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
-    .meta { color: #777; font-size: 0.95em; }
-    .lead { font-size: 1.15em; }
-    img { width: 100%; margin: 12px 0; }
-    iframe { width: 100%; border: 1px solid #ddd; margin: 12px 0; }
-    .takeaway { font-style: italic; color: #555; border-left: 3px solid #c0392b; padding-left: 12px; }
-    .note { background: #f6f3ee; padding: 10px 14px; border-left: 4px solid #c0392b; }
-    .todo { background: #fff4e5; border: 1px dashed #c0392b; padding: 10px 14px; color: #8a4b12; }
-    .small { font-size: 0.9em; color: #666; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When the Earth Shakes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #f3f4f6; --ink: #16181d; --text: #3a3f47; --muted: #6b7280; --rule: #d5d8de;
+    --dark: #16181d; --accent: #c0392b; --accent-light: #ff7466;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--page); color: var(--text); font: 17px/1.65 Inter, "Segoe UI", Arial, sans-serif; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+
+  /* top menu: thin line, no bar */
+  .nav { position: sticky; top: 0; z-index: 10; background: rgba(22,24,29,.97); }
+  .nav .wrap { display: flex; justify-content: space-between; align-items: center; height: 52px; }
+  .brand { color: #fff; font-weight: 800; letter-spacing: .3px; font-size: 15px; }
+  .brand i { font-style: normal; color: var(--accent-light); }
+  .nav ul { list-style: none; display: flex; gap: 0; margin: 0; padding: 0; font-size: 13px; font-weight: 600; letter-spacing: .5px; }
+  .nav li a { display: block; padding: 0 14px; color: #9ca3af; text-decoration: none; border-left: 1px solid #2c3038; }
+  .nav li a:hover { color: #fff; }
+
+  /* hero: headline figures separated by rules, no boxes */
+  .hero { background: var(--dark); color: #fff; padding: 72px 0 0; }
+  .kicker { color: var(--accent-light); font-size: 12px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; }
+  .hero h1 { font-size: 54px; line-height: 1.05; margin: 14px 0 18px; font-weight: 900; letter-spacing: -1px; max-width: 900px; }
+  .hero h1 em { font-style: normal; color: var(--accent-light); }
+  .sub { color: #c4c8cf; font-size: 19px; max-width: 700px; margin: 0; }
+  .team { color: #7c828c; font-size: 13px; margin-top: 18px; letter-spacing: .3px; }
+  .figs { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 56px; border-top: 1px solid #2c3038; }
+  .figs div { padding: 26px 24px 34px 0; }
+  .figs div + div { padding-left: 24px; border-left: 1px solid #2c3038; }
+  .figs b { display: block; font-size: 40px; font-weight: 800; line-height: 1; letter-spacing: -1px; }
+  .figs small { display: block; color: #9ca3af; font-size: 13px; margin-top: 8px; }
+  .figs .hot b { color: var(--accent-light); }
+
+  /* sections: number column on the left, content on the right */
+  section.s { display: grid; grid-template-columns: 170px 1fr; gap: 32px; padding: 64px 0; border-top: 1px solid var(--rule); }
+  section.s:first-of-type { border-top: 0; }
+  .side { position: relative; }
+  .side .n { font-size: 56px; font-weight: 900; color: var(--accent); line-height: .9; letter-spacing: -2px; }
+  .side .tag { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
+  h2 { color: var(--ink); font-size: 32px; line-height: 1.15; margin: 0 0 20px; font-weight: 800; letter-spacing: -0.5px; max-width: 760px; }
+  .prose { max-width: 720px; margin: 0 0 14px; }
+  img.chart { display: block; width: 100%; margin: 8px 0 0; }
+  img.chart.mid { max-width: 760px; }
+  img.chart.small { max-width: 620px; }
+
+  /* takeaway: pull quote, rule above, no box */
+  .take { max-width: 720px; margin: 22px 0 18px; padding-top: 14px; border-top: 3px solid var(--accent); font-size: 21px; line-height: 1.4; font-weight: 700; color: var(--ink); }
+
+  /* questions: big numbers in a row */
+  .qs { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 28px; border-top: 1px solid var(--rule); }
+  .qs div { padding: 20px 22px 0 0; }
+  .qs div + div { padding-left: 22px; border-left: 1px solid var(--rule); }
+  .qs b { color: var(--accent); font-size: 14px; font-weight: 800; letter-spacing: 1px; }
+  .qs p { margin: 6px 0 0; color: var(--ink); font-weight: 600; font-size: 17px; line-height: 1.45; }
+
+  /* EDA: ledger table like a financial report */
+  table.ledger { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .ledger th { text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); padding: 0 16px 10px 0; border-bottom: 2px solid var(--ink); }
+  .ledger td { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .ledger td:first-child { font-weight: 700; color: var(--ink); width: 24%; }
+  .ledger td.num { font-variant-numeric: tabular-nums; }
+
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+
+  /* full-bleed map */
+  .bleed { margin: 8px 0 0; }
+  iframe.map { display: block; width: 100%; height: 560px; border: 0; margin-top: -24px; }
+  iframe.plot { display: block; width: 100%; height: 500px; border: 0; }
+  .frame { height: 560px; background: repeating-linear-gradient(45deg,#e7e9ed 0 12px,#eef0f3 12px 24px); display: flex; align-items: center; justify-content: center; color: var(--muted); font-weight: 600; }
+
+  /* conclusion band: figures separated by rules */
+  .end { background: var(--dark); color: #c4c8cf; padding: 72px 0; }
+  .end .kicker { margin-bottom: 10px; }
+  .end h2 { color: #fff; font-size: 40px; }
+  .end .figs { margin-top: 28px; grid-template-columns: repeat(3, 1fr); }
+  .end .figs b { font-size: 46px; }
+
+  /* limitations: numbered list with rules */
+  ol.lim { list-style: none; counter-reset: l; margin: 0; padding: 0; max-width: 820px; }
+  .lim li { counter-increment: l; display: grid; grid-template-columns: 54px 1fr; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+  .lim li::before { content: counter(l, decimal-leading-zero); font-weight: 800; color: var(--accent); }
+  .lim b { color: var(--ink); }
+
+  footer a { color: var(--accent); }
+  footer { border-top: 1px solid var(--rule); padding: 28px 0 40px; font-size: 13px; color: var(--muted); }
+</style>
 </head>
 <body>
-  <h1>When the Earth Shakes: Understanding Earthquake Patterns</h1>
-  <p class="meta">IE 421 Term Project · Team the-plot-thickens · Esmanur Çimen, Yunus Emre Ayhan, Efe Anıl Serin</p>
-  <p class="note">Full draft, 2 December 2026. The final version will be published by 8 December 2026.</p>
 
-  <p class="lead">On 6 February 2023, a magnitude 7.8 earthquake struck southern Türkiye and northern Syria and killed 56,697 people. Seven years earlier, another shallow earthquake of the same magnitude hit Kaikōura, New Zealand, and killed 2. If size alone decided the toll, these two numbers would be close. They are not.</p>
-  <p>We combined two public datasets to understand why. The USGS Earthquake Catalog lists every earthquake of magnitude 6 or larger since 1970 (7,753 events). The NOAA Significant Earthquake Database records the deaths and damage of the ones that hurt people. Matching the two by time and place gave us 1,322 earthquakes with both measurements and impact data.</p>
+<nav class="nav"><div class="wrap">
+  <div class="brand">WHEN THE EARTH <i>SHAKES</i></div>
+  <ul><li><a href="#data">DATA</a></li><li><a href="#q1">Q1</a></li><li><a href="#q2">Q2</a></li><li><a href="#q3">Q3</a></li><li><a href="#explore">EXPLORE</a></li><li><a href="#end">CONCLUSION</a></li></ul>
+</div></nav>
 
-  <h2>Our questions</h2>
-  <ol>
-    <li>Where do earthquakes occur most frequently, and are these the same places where they cause the most deaths?</li>
-    <li>What is the relationship between earthquake magnitude and depth?</li>
-    <li>For earthquakes of similar magnitude, how do death tolls differ by location and depth?</li>
-  </ol>
+<header class="hero"><div class="wrap">
+  <div class="kicker">IE 421 · Data story · Earthquakes 1970–2025</div>
+  <h1>Same magnitude. <em>56,697</em> deaths in one place, <em>2</em> in another.</h1>
+  <p class="sub">A look at 56 years of global earthquakes shows how little magnitude alone explains human loss.</p>
+  <div class="team">Team the-plot-thickens · Esmanur Çimen · Yunus Emre Ayhan · Efe Anıl Serin</div>
+  <div class="figs">
+    <div><b>7,753</b><small>earthquakes of magnitude 6+</small></div>
+    <div><b>638</b><small>killed at least one person</small></div>
+    <div><b>1970–2025</b><small>56 years of records</small></div>
+    <div class="hot"><b>0.20</b><small>correlation of magnitude with deaths</small></div>
+  </div>
+</div></header>
 
-  <h2>Earthquakes follow the plate edges, but deaths follow people</h2>
-  <iframe src="visuals/fig6_map.html" height="520" title="World map of magnitude 6+ earthquakes, 1970-2025"></iframe>
-  <p class="takeaway">Indonesia (150) and Japan (117) had the most damaging earthquakes, but most of their deaths came from just two of them: the tsunamis of 2004 (227,899 deaths) and 2011 (18,423).</p>
-  <p>Grey dots are all 7,753 magnitude 6+ earthquakes; they trace the edges of the tectonic plates, above all the Pacific "Ring of Fire". Orange circles are the 638 earthquakes that killed at least one person; the bigger the circle, the more deaths (circle size follows a log scale, so a circle twice as wide means far more than twice the deaths). The two outlined circles are the Türkiye–Syria and New Zealand earthquakes from our introduction. Click a circle to see the place, year, magnitude, depth and death toll. Five countries (China, Haiti, Indonesia, Iran and Türkiye) account for 76% of all recorded deaths. Haiti had only two damaging earthquakes, but it recorded more deaths than Indonesia, almost all from the 2010 earthquake.</p>
+<main class="wrap">
+  <section class="s">
+    <div class="side"><div class="n">00</div><div class="tag">Introduction</div></div>
+    <div>
+      <h2>Why does the same earthquake kill thousands in one country and almost no one in another?</h2>
+      <p class="prose">On February 6, 2023, a shallow magnitude 7.8 earthquake struck Türkiye and Syria, killing 56,697 people. In 2016, a shallow earthquake of the exact same magnitude hit Kaikōura, New Zealand, and killed just two people. If magnitude alone decided how deadly an earthquake is, those numbers would be much closer.</p>
+      <p class="prose">To see what explains this gap, we combined 7,753 magnitude 6+ earthquakes from USGS (1970–2025) with NOAA's death and damage records, giving us 1,322 matched events.</p>
+      <div class="qs">
+        <div><b>Q1</b><p>Where do earthquakes occur most frequently, and are these the same places where they cause the most deaths?</p></div>
+        <div><b>Q2</b><p>What is the relationship between earthquake magnitude and depth?</p></div>
+        <div><b>Q3</b><p>For earthquakes of similar magnitude, how do death tolls differ by location and depth?</p></div>
+      </div>
+    </div>
+  </section>
 
-  <h2>About 150 strong earthquakes strike every year</h2>
-  <img src="visuals/fig4_earthquakes_per_year.png" alt="Line chart of the number of magnitude 6+ earthquakes per year, 1970-2025">
-  <p class="takeaway">Since 1983, the median year has had 147 earthquakes of magnitude 6 or more, with no clear upward or downward trend.</p>
-  <p>The lower counts between 1973 and 1982 do not mean the Earth was calmer. In those years most magnitudes in the catalog were measured on older scales (mb and Ms), which tend to give lower values for large earthquakes, so fewer events pass the magnitude 6 line. Before 1973 and from 1983 on, almost all magnitudes are moment magnitudes (Mw). So we compare years only within the period from 1983.</p>
+  <section class="s" id="data">
+    <div class="side"><div class="n">01</div><div class="tag">Data &amp; EDA</div></div>
+    <div>
+      <h2>What we checked before drawing conclusions</h2>
+      <table class="ledger">
+        <tr><th>Check</th><th>What we found</th><th>What we did</th></tr>
+        <tr><td>Missing death tolls</td><td>684 of 1,322 events have no death count; NOAA never logs "0"</td><td>Did not fill blanks with 0; analyzed deaths using the 638 events with ≥ 1 death</td></tr>
+        <tr><td>Skewed death tolls</td><td class="num">median 9, mean ≈ 2,350</td><td>Used medians, log scales, and Spearman's correlation instead of means</td></tr>
+        <tr><td>Changing magnitude scales</td><td>1973–1982 mostly mb / Ms</td><td>Calculated the median yearly count from 1983 onward and shaded 1973–1982 in gray</td></tr>
+        <tr><td>Default depths</td><td class="num">2,110 events (27%) at 10 or 33 km</td><td>Re-checked depth medians without 10 &amp; 33 km; the same pattern held (16 / 4 / 3.5)</td></tr>
+        <tr><td>Joining two datasets</td><td>no common id</td><td>Matched the closest event in time within 1 day and 100 km; removed aftershocks</td></tr>
+        <tr><td>Correlations</td><td class="num">magnitude–deaths ρ 0.20 · magnitude–depth ρ 0.06</td><td>Kept magnitude fixed (M 6.5–6.9) to study depth as a separate factor</td></tr>
+      </table>
+    </div>
+  </section>
 
-  <h2>Big earthquakes are rare</h2>
-  <img src="visuals/fig3_magnitude_distribution.png" alt="Histogram of earthquake magnitudes from 6.0 to 9.1">
-  <p class="takeaway">Of 7,753 earthquakes of magnitude 6 or more, only 44 (0.6%) reached magnitude 8.</p>
-  <p>Each step up the magnitude scale is much less common than the one before. Most of the earthquakes that people live through, and most of those that kill, are in the magnitude 6 to 7 range.</p>
+  <section class="s" id="q1">
+    <div class="side"><div class="n">02</div><div class="tag">Q1 · Where</div></div>
+    <div>
+      <h2>Where do strong earthquakes strike, and where do they kill?</h2>
+      <p class="prose">Gray dots show all 7,753 strong earthquakes along tectonic plate boundaries and the Pacific Ring of Fire, while red circles mark the 638 deadly events, sized on a log scale by deaths. Hover over or click any circle to see the details of that earthquake.</p>
+    </div>
+  </section>
+  <iframe class="map" src="visuals/fig6_map.html" title="World map of magnitude 6+ earthquakes, 1970-2025"></iframe>
+  <div style="display:grid; grid-template-columns:170px 1fr; gap:32px">
+    <div></div>
+    <div>
+      <div class="take">Earthquakes happen along plate boundaries, but deaths depend on where people live and how prepared they are.</div>
+      <p class="prose">Just five countries—China, Haiti, Indonesia, Iran, and Türkiye—account for 76% of all deaths; Haiti had only two damaging earthquakes, yet the 2010 quake alone is among the deadliest in our data. Indonesia (150) and Japan (117) had the largest number of damaging earthquakes, but most deaths came from just two tsunamis: 227,899 in 2004 and 18,423 in 2011.</p>
+    </div>
+  </div>
 
-  <h2>A stronger earthquake is not always a deadlier one</h2>
-  <img src="visuals/fig1_deaths_vs_magnitude.png" alt="Scatter plot of deaths against magnitude for 638 earthquakes, Türkiye 2023 highlighted">
-  <p class="takeaway">Deaths rise only weakly with magnitude (Spearman's ρ = 0.20): some magnitude 6 earthquakes killed thousands, while some above magnitude 8.5 killed only a few.</p>
-  <p>The median magnitude 8+ earthquake in our data killed 37.5 people, against 7 for those between 6 and 7, so size does matter, but far less than we expected. Death tolls are very skewed (the median is 9, the mean about 2,350), so we use a log scale, medians and Spearman's rank correlation. NOAA never records a death toll of zero, so this chart only includes earthquakes with at least one recorded death.</p>
+  <section class="s">
+    <div class="side"><div class="n">03</div><div class="tag">Context</div></div>
+    <div>
+      <h2>How many strong earthquakes are there, and how big are they?</h2>
+      <div class="pair">
+        <img class="chart" src="visuals/fig4_earthquakes_per_year.png" alt="Line chart of the number of magnitude 6+ earthquakes per year, 1970-2025">
+        <img class="chart" src="visuals/fig3_magnitude_distribution.png" alt="Histogram of earthquake magnitudes from 6.0 to 9.1">
+      </div>
+      <div class="take">About 150 magnitude 6+ earthquakes happen every year (a median of 147 since 1983) with no clear trend, while magnitude 8+ earthquakes are very rare—only 44 events, or 0.6%.</div>
+      <p class="prose">The gray band shows 1973–1982, when most earthquakes were measured on older scales—the drop is due to measurement changes, not a quieter planet. Most strong earthquakes fall between magnitudes 6 and 7.</p>
+    </div>
+  </section>
 
-  <h2>Among similar earthquakes, shallow ones kill the most</h2>
-  <img src="visuals/fig2_deaths_by_depth.png" alt="Bar chart of median deaths by depth for magnitude 6.5 to 6.9">
-  <p class="takeaway">For earthquakes of magnitude 6.5 to 6.9, the median shallow earthquake killed 22 people, about six times as many as a deep one (3.5).</p>
-  <p>Keeping magnitude almost fixed lets us see what else matters. Depth is a separate factor: across all 7,753 earthquakes, magnitude and depth are almost unrelated (Spearman's ρ = 0.06), so strong earthquakes happen at every depth. A shallow earthquake releases its energy closer to the surface, where people live. When USGS cannot measure the depth of an earthquake, it often sets it to 10 or 33 km; after removing those events the pattern holds (16 against 4 and 3.5). Depth is not the whole story: in the same magnitude range the median death toll was 653 in Türkiye but 17.5 in Japan, although these figures rest on only 7 and 16 earthquakes.</p>
+  <section class="s">
+    <div class="side"><div class="n">04</div><div class="tag">Magnitude &amp; deaths</div></div>
+    <div>
+      <h2>Does a stronger earthquake kill more people?</h2>
+      <img class="chart mid" src="visuals/fig1_deaths_vs_magnitude.png" alt="Scatter plot of deaths against magnitude for 638 earthquakes, Türkiye and Syria 2023 highlighted">
+      <div class="take">Deaths increase only weakly with magnitude (ρ = 0.20): some magnitude 6 earthquakes killed thousands, while two above 8.5 killed very few.</div>
+      <p class="prose">Magnitude 8+ earthquakes have a median of 37.5 deaths compared to 7 for magnitudes 6–7, so size does matter, but much less than expected. Because NOAA does not record zero deaths, this chart includes only the 638 earthquakes with at least one recorded death.</p>
+    </div>
+  </section>
 
-  <h2>Explore it yourself</h2>
-  <iframe src="visuals/fig5_interactive.html" height="560" title="Interactive scatter plot of deaths against magnitude, coloured by depth"></iframe>
-  <p class="takeaway">18 of the 20 deadliest earthquakes in our data were shallow (30 km or less).</p>
-  <p>Hover over any point to see where and when the earthquake struck, its magnitude, depth and death toll. Click a depth group in the legend to hide or show it.</p>
+  <section class="s" id="q2">
+    <div class="side"><div class="n">05</div><div class="tag">Q2 · Magnitude &amp; depth</div></div>
+    <div>
+      <h2>Are bigger earthquakes deeper?</h2>
+      <img class="chart mid" src="visuals/fig7_depth_by_magnitude.png" alt="Stacked bar chart of the share of shallow, intermediate and deep earthquakes in each magnitude band">
+      <div class="take">In every magnitude group, about half of all earthquakes are shallow—bigger earthquakes are neither deeper nor shallower (ρ = 0.06).</div>
+      <p class="prose">Shallow earthquakes make up 41% to 52% of events across all magnitude ranges. Because depth is almost unrelated to magnitude, we can look at depth as a separate factor in the next section.</p>
+    </div>
+  </section>
 
-  <h2>Conclusion</h2>
-  <p>Our analysis shows that earthquake magnitude alone is not enough to predict how deadly an earthquake will be. Looking at 638 deadly earthquakes since 1970, there is only a weak correlation between magnitude and death toll (Spearman's ρ = 0.20). A clear example of this is comparing the 2023 Türkiye–Syria and 2016 New Zealand earthquakes: even though they had the same magnitude, they resulted in 56,697 and 2 deaths, respectively.</p>
-  <p>When we compare earthquakes of similar size, depth stands out as a major factor. Shallow earthquakes caused a median of 22 deaths, which is about six times higher than deep earthquakes. Location plays a huge role too, as seen in the big difference between Türkiye and Japan. Overall, where an earthquake hits and how deep it is matter just as much as its magnitude. For countries like Türkiye, this shows that reducing casualties depends much more on being prepared than just trying to predict earthquakes.</p>
+  <section class="s" id="q3">
+    <div class="side"><div class="n">06</div><div class="tag">Q3 · Depth &amp; place</div></div>
+    <div>
+      <h2>Among earthquakes of similar size, which ones kill the most?</h2>
+      <img class="chart small" src="visuals/fig2_deaths_by_depth.png" alt="Bar chart of median deaths by depth for magnitude 6.5 to 6.9">
+      <div class="take">Among magnitude 6.5–6.9 earthquakes, shallow events had a median of 22 deaths versus 5 for intermediate and 3.5 for deep ones—a median about six times higher than deep earthquakes.</div>
+      <p class="prose">Shallow earthquakes release their energy close to the surface, right where people live, and when we remove default depths (10 and 33 km), the same pattern holds (16, 4, and 3.5). Location makes a big difference too: in the same magnitude range, Türkiye has a median of 653 deaths compared to 17.5 in Japan. Keep in mind, though, that these two medians are based on only 7 and 16 earthquakes.</p>
+    </div>
+  </section>
 
-  <h2>Limitations</h2>
-  <ul>
-    <li><b>Missing zeros:</b> The NOAA dataset does not record "0" deaths, so a blank cell could mean either zero casualties or missing data. Because of this, our fatality analysis only includes earthquakes with at least one recorded death.</li>
-    <li><b>Default depth values:</b> When the USGS cannot measure the exact depth of an earthquake, it often assigns a default value of 10 km or 33 km. Even though our main finding about depth still holds when we remove these entries, some depth values in the dataset remain uncertain.</li>
-    <li><b>Changing magnitude scales:</b> Most earthquakes between 1973 and 1982 were measured using older magnitude scales. As a result, yearly earthquake counts from those years cannot be directly compared with the others.</li>
-    <li><b>Uncertain death tolls:</b> NOAA's death counts also include casualties from secondary events like tsunamis (for example, most of the deaths in the 2004 Indian Ocean earthquake). In addition, some recorded numbers are disputed, such as the 316,000 estimate for the 2010 Haiti earthquake.</li>
-    <li><b>Missing factors and causality:</b> Key factors like population density, building quality, time of day, and how close fault lines are to cities strongly affect death tolls, but these variables are not in our dataset. Therefore, our results only show correlations rather than direct cause-and-effect, and our country comparisons are based on a relatively small number of earthquakes per country.</li>
-  </ul>
+  <section class="s" id="explore">
+    <div class="side"><div class="n">07</div><div class="tag">Explore</div></div>
+    <div>
+      <h2>Explore every deadly earthquake yourself</h2>
+      <iframe class="plot" src="visuals/fig5_interactive.html" title="Interactive scatter plot of deaths against magnitude in three depth panels"></iframe>
+      <p class="prose" style="margin-top:12px">Eighteen of the 20 deadliest earthquakes in our data were shallow. Hover over any point in the three depth panels to see its location, year, magnitude, depth, and death toll.</p>
+    </div>
+  </section>
+</main>
 
-  <h2>Data and method</h2>
-  <p class="small">USGS Earthquake Catalog (earthquake.usgs.gov) and NOAA NCEI Significant Earthquake Database (ncei.noaa.gov), 1970-2025, both public domain, accessed on 18 November 2026. We joined each NOAA earthquake to the USGS earthquake within 1 day and 100 km that was closest in time. Magnitude and depth come from USGS; deaths, country and location come from NOAA. All code, the cleaned data and a full data card are in our <a href="https://github.com/BILGI-IE-421/ie421-2026-2027-1-termproject-the-plot-thickens">GitHub repository</a>.</p>
+<section class="end" id="end"><div class="wrap">
+  <div class="kicker">Conclusion</div>
+  <h2>Size is not destiny</h2>
+  <div class="figs">
+    <div><b>ρ = 0.20</b><small>magnitude explains deaths only weakly</small></div>
+    <div class="hot"><b>22 vs 3.5</b><small>median deaths, shallow vs deep (M 6.5–6.9)</small></div>
+    <div><b>653 vs 17.5</b><small>median deaths, Türkiye vs Japan (M 6.5–6.9)</small></div>
+  </div>
+  <p class="prose" style="margin-top:28px">Magnitude alone is not enough to tell how deadly an earthquake will be. Across 638 deadly earthquakes since 1970, deaths increase only weakly with magnitude (Spearman's ρ = 0.20), and two shallow magnitude 7.8 earthquakes—Türkiye–Syria in 2023 and New Zealand in 2016—killed 56,697 and 2 people. Comparing similar magnitudes (M 6.5–6.9) shows what else matters: shallow earthquakes had a median of 22 deaths versus 3.5 for deep ones (a median about six times higher), while Türkiye had a median of 653 compared to Japan's 17.5. Where and how deep an earthquake strikes matter as much as how strong it is. For a country like Türkiye, this suggests that being prepared matters much more than trying to predict earthquakes.</p>
+</div></section>
+
+<main class="wrap">
+  <section class="s">
+    <div class="side"><div class="n">08</div><div class="tag">Limitations</div></div>
+    <div>
+      <h2>What our data cannot tell us</h2>
+      <ol class="lim">
+        <li><span><b>Missing zeros.</b> NOAA never records "0" deaths, so a blank cell can mean either no deaths or unknown. Our death analyses therefore cover only the 638 earthquakes with at least one recorded death.</span></li>
+        <li><span><b>Default depth values.</b> When USGS cannot measure the exact depth, it often uses a default value of 10 or 33 km (27% of events). The same depth pattern holds after removing these events (16, 4, and 3.5), but some depth values remain uncertain.</span></li>
+        <li><span><b>Changing magnitude scales.</b> Between 1973 and 1982, most magnitudes were measured on older scales (mb and Ms), so yearly counts from those years cannot be directly compared with the other years.</span></li>
+        <li><span><b>Uncertain death tolls.</b> NOAA's totals include tsunami deaths (such as most deaths in the 2004 Indian Ocean earthquake), and some numbers are disputed, like the 316,000 estimate for Haiti in 2010.</span></li>
+        <li><span><b>Missing factors and causality.</b> Population density, building quality, time of day, and how close fault lines are to cities strongly affect death tolls, but they are not in our data. Our findings show associations rather than direct causes, and country comparisons are based on only a few earthquakes each.</span></li>
+      </ol>
+    </div>
+  </section>
+  <footer>
+    <b>Data and method.</b> USGS Earthquake Catalog (earthquake.usgs.gov) and NOAA NCEI Significant Earthquake Database (ncei.noaa.gov), 1970–2025, both public domain, accessed on 18 November 2026. Magnitude and depth come from USGS; deaths, country and location come from NOAA. All code, the cleaned data and a full data card are in our <a href="https://github.com/BILGI-IE-421/ie421-2026-2027-1-termproject-the-plot-thickens">GitHub repository</a>. Final version, 8 December 2026.
+  </footer>
+</main>
 </body>
 </html>
