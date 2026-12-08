@@ -7,9 +7,11 @@ import matplotlib.pyplot as plt
 import plotly.express as px
 import folium
 
-GREY, INK, ACCENT = "#c4c4c4", "#333333", "#c0392b"
+GREY, MID, INK, ACCENT = "#c8c8c8", "#8c8c8c", "#222222", "#c0392b"
+PAGE = "#f3f4f6"  # same background as the website, so the charts sit on the page without a white box
 SOURCE = "Source: USGS Earthquake Catalog and NOAA NCEI Significant Earthquake Database, 1970-2025"
-plt.rcParams.update({"font.size": 11, "axes.grid": False})
+plt.rcParams.update({"font.size": 11, "axes.grid": False, "figure.facecolor": PAGE,
+                     "axes.facecolor": PAGE, "savefig.facecolor": PAGE})
 os.makedirs("visuals", exist_ok=True)
 
 usgs = pd.read_csv(os.path.join("data", "usgs_clean.csv"))
@@ -33,12 +35,13 @@ def save(fig, name):
 rho = known["magnitude"].corr(known["deaths"], method="spearman")
 turkey = known[(known["year"] == 2023) & (known["deaths"] == known.loc[known["year"] == 2023, "deaths"].max())]
 fig, ax = plt.subplots(figsize=(9, 5.5))
-ax.scatter(known["magnitude"], known["deaths"], s=14, alpha=0.6, color="#9a9a9a")
+ax.scatter(known["magnitude"], known["deaths"], s=14, alpha=0.6, color=MID)
 ax.scatter(turkey["magnitude"], turkey["deaths"], s=60, color=ACCENT, zorder=3)
 ax.annotate("Türkiye and Syria, 6 Feb 2023\nM 7.8, 56,697 deaths", (turkey["magnitude"].iloc[0], turkey["deaths"].iloc[0]),
             xytext=(-130, 10), textcoords="offset points", color=ACCENT, fontsize=10,
             arrowprops=dict(arrowstyle="-", color=ACCENT))
 ax.set_yscale("log")
+ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:,.0f}"))
 ax.set_xlabel("Magnitude")
 ax.set_ylabel("Deaths (log scale)")
 clean_axes(ax)
@@ -53,8 +56,8 @@ similar = known[(known["magnitude"] >= 6.5) & (known["magnitude"] < 7.0)]
 tab = similar.groupby("depth_group", observed=False)["deaths"].agg(["median", "count"])
 labels = [s.replace(" (", "\n(") for s in tab.index.astype(str)]
 colors = [ACCENT if i == 0 else GREY for i in range(len(tab))]
-fig, ax = plt.subplots(figsize=(6, 4))
-bars = ax.bar(labels, tab["median"], color=colors, width=0.68)
+fig, ax = plt.subplots(figsize=(8, 3.6))
+bars = ax.bar(labels, tab["median"], color=colors, width=0.55)
 ax.bar_label(bars, labels=[f"{m:g}  (n = {n})" for m, n in zip(tab["median"], tab["count"])],
              padding=3, color=INK)
 clean_axes(ax, ("top", "right", "left"))
@@ -63,7 +66,7 @@ ax.set_ylim(0, tab["median"].max() * 1.2)
 ax.set_title("Among similar earthquakes, shallow ones kill the most", loc="left", fontweight="bold", pad=28)
 ax.text(0, 1.03, "Median deaths per earthquake, magnitude 6.5 to 6.9, by depth, 1970-2025",
         transform=ax.transAxes, color=INK, fontsize=10)
-ax.text(0, -0.2, SOURCE, transform=ax.transAxes, fontsize=8, color="grey")
+ax.text(0, -0.36, SOURCE, transform=ax.transAxes, fontsize=8, color="grey")
 save(fig, "fig2_deaths_by_depth.png")
 
 # Figure 3 (distribution): magnitude histogram, the rare magnitude 8+ earthquakes highlighted
@@ -103,13 +106,48 @@ ax.text(0, 1.03, "Number of magnitude 6+ earthquakes per year, 1970-2025", trans
 ax.text(0, -0.17, "Source: USGS Earthquake Catalog, 1970-2025", transform=ax.transAxes, fontsize=8, color="grey")
 save(fig, "fig4_earthquakes_per_year.png")
 
-# Figure 5 (interactive): deaths versus magnitude, hover for details
+# Figure 7 (question 2): share of shallow, intermediate and deep earthquakes in each magnitude band
+usgs["depth_group"] = pd.cut(usgs["depth_km"], bins=[-1, 30, 70, 700], labels=["Shallow", "Intermediate", "Deep"])
+usgs["band"] = pd.cut(usgs["magnitude"], bins=[6, 6.5, 7, 7.5, 8, 10], right=False,
+                      labels=["6.0-6.4", "6.5-6.9", "7.0-7.4", "7.5-7.9", "8.0+"])
+share = pd.crosstab(usgs["band"], usgs["depth_group"], normalize="index") * 100
+n_band = usgs["band"].value_counts().reindex(share.index)
+rho_md = usgs["magnitude"].corr(usgs["depth_km"], method="spearman")
+fig, ax = plt.subplots(figsize=(9, 4.6))
+left = np.zeros(len(share))
+for group, color in zip(share.columns, [ACCENT, MID, GREY]):
+    ax.barh(share.index.astype(str), share[group], left=left, color=color, height=0.6, edgecolor=PAGE)
+    for y, (x0, w) in enumerate(zip(left, share[group])):
+        if w >= 8:
+            ax.text(x0 + w / 2, y, f"{w:.0f}%", ha="center", va="center", fontsize=9,
+                    color="white" if group == "Shallow" else INK)
+    left += share[group].values
+for y, n in enumerate(n_band):
+    ax.text(101, y, f"n = {n:,}", va="center", fontsize=9, color="grey")
+first = share.iloc[0].cumsum() - share.iloc[0] / 2
+for x, group, color in zip(first, share.columns, [ACCENT, "#6e6e6e", "#9a9a9a"]):
+    ax.text(x, -0.5, group, color=color, fontsize=10, fontweight="bold", ha="center", va="bottom")
+ax.invert_yaxis()
+ax.set_xlim(0, 100)
+ax.set_xticks([])
+ax.set_ylabel("Magnitude")
+clean_axes(ax, ("top", "right", "bottom"))
+ax.set_title("About half of strong earthquakes are shallow, whatever their magnitude", loc="left",
+             fontweight="bold", pad=56)
+ax.text(0, 1.04, f"Share of magnitude 6+ earthquakes by depth group, 1970-2025, {len(usgs):,} earthquakes\n"
+        f"Magnitude and depth are almost unrelated: Spearman's ρ = {rho_md:.2f}",
+        transform=ax.transAxes, color=INK, fontsize=10, va="bottom")
+ax.text(0, -0.1, "Source: USGS Earthquake Catalog, 1970-2025. Shallow ≤ 30 km, intermediate 30-70 km, deep > 70 km.",
+        transform=ax.transAxes, fontsize=8, color="grey")
+save(fig, "fig7_depth_by_magnitude.png")
+
+# Figure 5 (interactive): deaths versus magnitude, one panel per depth group, hover for details
 top20 = known.nlargest(20, "deaths")
 n_shallow = (top20["depth_km"] <= 30).sum()
 plot_df = known.assign(location=known["locationName"].str.title(), country=known["country"].str.title())
-fig = px.scatter(plot_df, x="magnitude", y="deaths", color="depth_group", log_y=True,
-                 color_discrete_map={"Shallow (≤ 30 km)": ACCENT, "Intermediate (30-70 km)": "#8c8c8c",
-                                     "Deep (> 70 km)": GREY},
+fig = px.scatter(plot_df, x="magnitude", y="deaths", color="depth_group", facet_col="depth_group", log_y=True,
+                 color_discrete_map={"Shallow (≤ 30 km)": ACCENT, "Intermediate (30-70 km)": MID,
+                                     "Deep (> 70 km)": MID},
                  category_orders={"depth_group": list(known["depth_group"].cat.categories)},
                  hover_name="location",
                  hover_data={"country": True, "year": True, "magnitude": ":.1f", "depth_km": ":.0f",
@@ -117,13 +155,15 @@ fig = px.scatter(plot_df, x="magnitude", y="deaths", color="depth_group", log_y=
                  labels={"magnitude": "Magnitude", "deaths": "Deaths (log scale)", "depth_km": "Depth (km)",
                          "country": "Country", "year": "Year", "depth_group": "Depth"},
                  title=f"{n_shallow} of the 20 deadliest earthquakes were shallow (hover over a point for details)")
-fig.update_traces(marker=dict(size=7, opacity=0.75))
-fig.update_layout(template="simple_white", legend_title_text="Depth", height=520)
+fig.for_each_annotation(lambda a: a.update(text=a.text.split("=")[-1], font=dict(size=13)))
+fig.update_traces(marker=dict(size=7, opacity=0.7))
+fig.update_layout(template="simple_white", showlegend=False, height=480, paper_bgcolor=PAGE, plot_bgcolor=PAGE)
 fig.update_yaxes(dtick=1, tickformat=",")
-fig.write_html(os.path.join("visuals", "fig5_interactive.html"), include_plotlyjs="cdn")
+fig.write_html(os.path.join("visuals", "fig5_interactive.html"), include_plotlyjs="cdn",
+               config={"displayModeBar": False})
 
 # Figure 6 (advanced): world map of every magnitude 6+ earthquake, deadly ones highlighted
-m = folium.Map(location=[10, 0], zoom_start=1.6, zoom_snap=0.1, tiles=None,
+m = folium.Map(location=[10, 0], zoom_start=2, zoom_snap=0.1, tiles=None,
                max_bounds=True, min_lat=-85, max_lat=85, min_lon=-180, max_lon=180)
 folium.TileLayer(
     tiles="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
@@ -134,6 +174,7 @@ for _, r in known.sort_values("deaths").iterrows():
     folium.CircleMarker(
         [r["latitude"], r["longitude"]], radius=2 + 2.5 * np.log10(r["deaths"]),
         color=ACCENT, weight=1, fill=True, fill_opacity=0.6,
+        tooltip=f"{str(r['locationName']).title()}: {r['deaths']:,.0f} deaths",
         popup=folium.Popup(f"<b>{str(r['locationName']).title()}</b><br>Year: {r['year']}<br>"
                            f"Magnitude: {r['magnitude']:.1f}<br>Depth: {r['depth_km']:.0f} km<br>"
                            f"Deaths: {r['deaths']:,.0f}", max_width=250),
@@ -142,14 +183,8 @@ m.get_root().html.add_child(folium.Element(
     '<div style="position:fixed;bottom:20px;left:20px;z-index:9999;background:white;padding:8px 12px;'
     'border:1px solid #ccc;font:13px sans-serif">'
     '<span style="color:#9a9a9a">&#9679;</span> every magnitude 6+ earthquake, 1970-2025<br>'
-    '<span style="color:#eb6834">&#9679;</span> killed at least one person (circle size grows with the log of deaths)<br>'
-    '<span style="color:#333333">&#9711;</span> the two earthquakes from our introduction</div>'))
-# The two earthquakes from the introduction: dark outline and a permanent label
-intro = [("Türkiye and Syria 2023: 56,697 deaths", known[(known["year"] == 2023) & (known["deaths"] > 50000)]),
-         ("New Zealand 2016: 2 deaths", known[(known["year"] == 2016) & (known["country"] == "NEW ZEALAND")])]
-for label, row in intro:
-    folium.CircleMarker([row["latitude"].iloc[0], row["longitude"].iloc[0]], radius=9, color=INK, weight=2,
-                        fill=False, tooltip=folium.Tooltip(label, permanent=False)).add_to(m)
+    '<span style="color:#c0392b">&#9679;</span> killed at least one person (circle size grows with the log of deaths)<br>'
+    '<span style="color:#777;font-size:11px">Source: USGS Earthquake Catalog and NOAA NCEI, 1970-2025</span></div>'))
 m.save(os.path.join("visuals", "fig6_map.html"))
 
-print("Saved 4 PNG figures, 1 interactive chart and 1 map in visuals/")
+print("Saved 5 PNG figures, 1 interactive chart and 1 map in visuals/")
